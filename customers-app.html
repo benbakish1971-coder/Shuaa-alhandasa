@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>شعاع الهندسة | الفحص والبرمجة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0E1417;
+    --panel:#161F24;
+    --panel-alt:#1C282F;
+    --line:#26333B;
+    --line-soft:#1E2A31;
+    --mint:#33D9A5;
+    --mint-dim:#1F7A5C;
+    --amber:#F2A93B;
+    --text:#E7EFF0;
+    --muted:#7E8E96;
+    --danger:#E5595E;
+  }
+  *{box-sizing:border-box;}
+  ::selection{background:var(--mint);color:#0E1417;}
+  body{
+    margin:0;
+    font-family:'Tajawal',sans-serif;
+    background:
+      linear-gradient(var(--bg), var(--bg)) ,
+      repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0px, rgba(255,255,255,.025) 1px, transparent 1px, transparent 32px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0px, rgba(255,255,255,.025) 1px, transparent 1px, transparent 32px);
+    color:var(--text);
+    min-height:100vh;
+  }
+  .mono{font-family:'JetBrains Mono', monospace;}
+
+  /* ---------- header ---------- */
+  header{
+    background:var(--panel);
+    border-bottom:1px solid var(--line);
+    padding:20px 28px;
+  }
+  .header-inner{
+    max-width:1080px;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .brand-mark{
+    width:44px;
+    height:44px;
+    border-radius:10px;
+    background:linear-gradient(155deg, var(--mint-dim), var(--mint));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:900;
+    font-size:18px;
+    color:#0E1417;
+    flex-shrink:0;
+    box-shadow:0 0 0 1px rgba(51,217,165,.35), 0 0 22px rgba(51,217,165,.25);
+  }
+  .brand-text h1{
+    margin:0;
+    font-size:19px;
+    font-weight:900;
+    letter-spacing:.3px;
+  }
+  .brand-text p{
+    margin:2px 0 0;
+    font-size:12px;
+    color:var(--muted);
+    font-weight:500;
+    letter-spacing:.5px;
+  }
+  .live{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:11px;
+    color:var(--mint);
+    font-weight:700;
+    letter-spacing:.5px;
+  }
+  .live .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--mint);
+    box-shadow:0 0 8px var(--mint);
+    animation:pulse 1.8s infinite;
+  }
+  @keyframes pulse{
+    0%,100%{opacity:1;}
+    50%{opacity:.35;}
+  }
+
+  .counter-panel{
+    background:var(--panel-alt);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:10px 18px;
+    text-align:center;
+    min-width:130px;
+  }
+  .counter-panel .num{
+    font-family:'JetBrains Mono', monospace;
+    font-size:26px;
+    font-weight:700;
+    color:var(--mint);
+    text-shadow:0 0 14px rgba(51,217,165,.55);
+    line-height:1.1;
+  }
+  .counter-panel .lbl{
+    font-size:10px;
+    color:var(--muted);
+    letter-spacing:.6px;
+    margin-top:2px;
+  }
+
+  /* ---------- layout ---------- */
+  .wrap{
+    max-width:1080px;
+    margin:0 auto;
+    padding:28px 18px 60px;
+  }
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:12px;
+    margin-bottom:22px;
+    overflow:hidden;
+  }
+  .panel-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:16px 20px;
+    border-bottom:1px solid var(--line-soft);
+  }
+  .panel-head .tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    color:var(--mint);
+    border:1px solid var(--mint-dim);
+    padding:2px 7px;
+    border-radius:4px;
+    letter-spacing:.5px;
+  }
+  .panel-head h2{
+    margin:0;
+    font-size:15px;
+    font-weight:700;
+  }
+  .panel-body{padding:20px;}
+
+  /* ---------- form ---------- */
+  form{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+  }
+  @media(max-width:720px){ form{grid-template-columns:1fr 1fr;} #statsGrid{grid-template-columns:1fr !important;} }
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field label{
+    font-size:11px;
+    color:var(--muted);
+    font-weight:700;
+    letter-spacing:.3px;
+  }
+  .field input{
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:11px 12px;
+    font-family:inherit;
+    font-size:14px;
+    background:var(--panel-alt);
+    color:var(--text);
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .field input.mono{font-family:'JetBrains Mono', monospace;}
+  .field input::placeholder{color:#4E5D65;}
+  .field input:focus{
+    outline:none;
+    border-color:var(--mint);
+    box-shadow:0 0 0 3px rgba(51,217,165,.14);
+  }
+  .form-actions{
+    grid-column:1/-1;
+    display:flex;
+    gap:10px;
+    margin-top:2px;
+  }
+  button{
+    font-family:inherit;
+    cursor:pointer;
+    border:none;
+    border-radius:8px;
+    font-weight:700;
+    font-size:14px;
+    padding:11px 22px;
+    transition:transform .1s, opacity .15s, background .15s;
+  }
+  button:active{transform:scale(.97);}
+  button:disabled{opacity:.5;cursor:default;}
+  .btn-primary{
+    background:var(--mint);
+    color:#0E1417;
+  }
+  .btn-primary:hover{background:#4EE8B7;}
+  .btn-ghost{
+    background:transparent;
+    color:var(--text);
+    border:1px solid var(--line);
+  }
+  .btn-ghost:hover{background:var(--panel-alt);}
+  .btn-outline-danger{
+    background:transparent;
+    color:var(--danger);
+    border:1px solid rgba(229,89,94,.4);
+    font-size:12px;
+    padding:8px 14px;
+  }
+  .btn-outline-danger:hover{background:rgba(229,89,94,.1);}
+
+  .status{
+    font-size:12.5px;
+    color:var(--muted);
+    margin-top:12px;
+    min-height:16px;
+    font-family:'JetBrains Mono', monospace;
+  }
+  .status.err{color:var(--danger);}
+  .status.ok{color:var(--mint);}
+
+  /* ---------- toolbar ---------- */
+  .toolbar{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+  .search-box{
+    flex:1;
+    min-width:200px;
+    position:relative;
+  }
+  .search-box input{
+    width:100%;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:10px 14px;
+    font-family:inherit;
+    font-size:14px;
+    background:var(--panel-alt);
+    color:var(--text);
+  }
+  .search-box input:focus{outline:none;border-color:var(--mint);}
+  .search-box input::placeholder{color:#4E5D65;}
+
+  /* ---------- list ---------- */
+  .list{display:flex;flex-direction:column;}
+  .row{
+    display:grid;
+    grid-template-columns:1.4fr 1.1fr 1.4fr auto;
+    gap:12px;
+    align-items:center;
+    padding:14px 20px;
+    border-bottom:1px solid var(--line-soft);
+    transition:background .12s;
+  }
+  .row:last-child{border-bottom:none;}
+  .row:hover{background:var(--panel-alt);}
+  .row-head{
+    font-size:10.5px;
+    color:var(--muted);
+    letter-spacing:.6px;
+    font-weight:700;
+    padding:10px 20px;
+    border-bottom:1px solid var(--line-soft);
+    background:var(--panel-alt);
+  }
+  @media(max-width:720px){
+    .row-head{display:none;}
+    .row{grid-template-columns:1fr;gap:6px;}
+  }
+  .cust-name{font-weight:700;font-size:14px;}
+  .cat-badge{
+    display:inline-block;
+    font-size:9.5px;
+    font-weight:700;
+    padding:2px 6px;
+    border-radius:4px;
+    margin-left:6px;
+    vertical-align:middle;
+    font-family:'JetBrains Mono', monospace;
+  }
+  .cat-badge.cat-vip{background:rgba(242,169,59,.15);color:var(--amber);border:1px solid rgba(242,169,59,.4);}
+  .cat-badge.cat-late{background:rgba(229,89,94,.15);color:var(--danger);border:1px solid rgba(229,89,94,.4);}
+  .cust-phone{font-family:'JetBrains Mono', monospace;font-size:13px;color:var(--muted);direction:ltr;text-align:right;}
+  .car-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:rgba(51,217,165,.08);
+    color:var(--mint);
+    border:1px solid var(--mint-dim);
+    padding:4px 10px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:700;
+    font-family:'JetBrains Mono', monospace;
+  }
+  .row-actions{display:flex;gap:6px;justify-self:start;}
+  .icon-btn{
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--text);
+    padding:6px 12px;
+    font-size:12.5px;
+    border-radius:6px;
+  }
+  .icon-btn.call{border-color:var(--mint-dim);color:var(--mint);}
+  .icon-btn.call:hover{background:rgba(51,217,165,.1);}
+  .icon-btn.wa{border-color:#25D36655;color:#25D366;}
+  .icon-btn.wa:hover{background:rgba(37,211,102,.1);}
+  .icon-btn.edit:hover{border-color:var(--amber);color:var(--amber);}
+  .icon-btn.del:hover{border-color:var(--danger);color:var(--danger);}
+
+  .empty{
+    text-align:center;
+    padding:50px 10px;
+    color:var(--muted);
+  }
+  .empty .big{font-size:34px;display:block;margin-bottom:10px;}
+
+  footer{
+    text-align:center;
+    font-size:11.5px;
+    color:var(--muted);
+    padding-top:6px;
+    font-family:'JetBrains Mono', monospace;
+    letter-spacing:.3px;
+  }
+
+  .row-actions{flex-wrap:wrap;}
+
+  /* ---------- modal ---------- */
+  .modal-overlay{
+    position:fixed;inset:0;
+    background:rgba(4,8,10,.72);
+    z-index:100;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:20px 12px;
+    overflow-y:auto;
+  }
+  .modal-box{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:12px;
+    width:100%;
+    max-width:640px;
+    margin-top:20px;
+    margin-bottom:40px;
+  }
+  .modal-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    padding:18px 20px;
+    border-bottom:1px solid var(--line-soft);
+  }
+  .modal-head h3{margin:0;font-size:16px;}
+  .modal-head .sub{font-size:12px;color:var(--muted);margin-top:3px;font-family:'JetBrains Mono',monospace;direction:ltr;text-align:right;}
+  .modal-close{
+    background:transparent;border:1px solid var(--line);color:var(--muted);
+    width:30px;height:30px;border-radius:8px;font-size:16px;cursor:pointer;flex-shrink:0;
+  }
+  .modal-body{padding:18px 20px;}
+  .modal-section-title{
+    font-size:13px;font-weight:700;color:var(--mint);
+    margin:0 0 12px;display:flex;align-items:center;gap:8px;
+  }
+  .mini-table-row{
+    display:grid;grid-template-columns:1fr 1.6fr auto auto;gap:8px;
+    padding:8px 0;border-bottom:1px solid var(--line-soft);align-items:center;font-size:13px;
+  }
+  .mini-table-row.head{color:var(--muted);font-size:10.5px;font-weight:700;border-bottom:1px solid var(--line);}
+  .inv-row{
+    display:grid;grid-template-columns:1.6fr 60px 90px auto;gap:8px;
+    padding:8px 0;align-items:center;
+  }
+  .inv-row input{
+    background:var(--panel-alt);border:1px solid var(--line);border-radius:6px;
+    padding:7px 8px;color:var(--text);font-size:12.5px;font-family:'Tajawal',sans-serif;width:100%;
+  }
+  .small-btn{
+    background:transparent;border:1px solid var(--line);color:var(--muted);
+    padding:5px 10px;border-radius:6px;font-size:11.5px;cursor:pointer;font-family:inherit;
+  }
+  .small-btn:hover{border-color:var(--danger);color:var(--danger);}
+  .inv-total{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:14px 0 4px;font-weight:700;font-size:15px;border-top:1px solid var(--line);margin-top:6px;
+  }
+  .inv-total .amt{color:var(--mint);font-family:'JetBrains Mono',monospace;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark">شع</div>
+      <div class="brand-text">
+        <h1>شعاع الهندسة</h1>
+        <p>للفحص والبرمجة — سجل العملاء</p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:18px;">
+      <div class="live"><span class="dot"></span><span id="liveLabel">النظام متصل محلياً</span></div>
+      <div class="counter-panel">
+        <div class="num mono" id="counterNum">000</div>
+        <div class="lbl">عميل مسجّل</div>
+      </div>
+    </div>
+  </div>
+  <div id="storageBanner" style="display:none;max-width:1080px;margin:14px auto 0;padding:10px 16px;background:rgba(242,169,59,.1);border:1px solid rgba(242,169,59,.4);border-radius:8px;font-size:12.5px;color:var(--amber);"></div>
+</header>
+
+<div class="wrap">
+
+  <div class="panel">
+    <div class="panel-head" style="justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="tag">STATS</span>
+        <h2>لوحة الإحصائيات</h2>
+      </div>
+      <button type="button" class="btn-ghost" id="printListBtn" style="font-size:12px;padding:8px 14px;">🖨️ طباعة قائمة العملاء الكاملة</button>
+    </div>
+    <div class="panel-body">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:20px;">
+        <div style="background:var(--panel-alt);border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center;">
+          <div class="mono" id="statTotal" style="font-size:22px;font-weight:700;color:var(--mint);">0</div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:4px;">إجمالي العملاء</div>
+        </div>
+        <div style="background:var(--panel-alt);border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center;">
+          <div class="mono" id="statVip" style="font-size:22px;font-weight:700;color:var(--amber);">0</div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:4px;">عملاء VIP</div>
+        </div>
+        <div style="background:var(--panel-alt);border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center;">
+          <div class="mono" id="statLate" style="font-size:22px;font-weight:700;color:var(--danger);">0</div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:4px;">متأخرون بالدفع</div>
+        </div>
+        <div style="background:var(--panel-alt);border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center;">
+          <div class="mono" id="statRevenueMonth" style="font-size:18px;font-weight:700;color:var(--mint);">0</div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:4px;">إيرادات هذا الشهر</div>
+        </div>
+        <div style="background:var(--panel-alt);border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center;">
+          <div class="mono" id="statRevenueAll" style="font-size:18px;font-weight:700;color:var(--text);">0</div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:4px;">إجمالي الإيرادات</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:20px;" id="statsGrid">
+        <div>
+          <div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:10px;">📈 الإيرادات الشهرية (آخر 6 أشهر)</div>
+          <div id="statChart" style="display:flex;gap:8px;align-items:flex-end;"></div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:10px;">🔧 أكثر الخدمات طلباً</div>
+          <div id="statTopServices"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <span class="tag" style="color:var(--amber);border-color:rgba(242,169,59,.5);">BULK</span>
+      <h2>استيراد جماعي (من جهات الاتصال / ملف)</h2>
+    </div>
+    <div class="panel-body">
+      <p style="font-size:12.5px;color:var(--muted);margin:0 0 14px;line-height:1.9;">
+        صدّر جهات الاتصال من جوالك كملف CSV أو نصي، أو الصق البيانات مباشرة أدناه (سطر لكل عميل).
+        الصيغة المفضلة: <span class="mono" style="color:var(--mint);">الاسم, رقم الجوال, نوع السيارة, الموديل</span>
+        — إن لم يتوفر نوع السيارة سيُترك فارغاً لتعبئته لاحقاً.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <button type="button" class="btn-ghost" id="bulkFileBtn">اختيار ملف CSV / VCF / نصي</button>
+        <input type="file" id="bulkFile" accept=".csv,.txt,.vcf" style="display:none;">
+        <button type="button" class="btn-primary" id="bulkParseBtn">تحليل البيانات</button>
+      </div>
+      <textarea id="bulkText" rows="5" placeholder="أحمد الشمري, 0551234567, تويوتا, كامري 2022
+سعد القحطاني, 0567654321
+
+أو الصق محتوى ملف VCF كما هو (BEGIN:VCARD ... END:VCARD) وسيتم التعرف عليه تلقائياً"
+        style="width:100%;background:var(--panel-alt);border:1px solid var(--line);border-radius:8px;padding:12px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:12.5px;resize:vertical;"></textarea>
+      <div class="status" id="bulkStatus"></div>
+
+      <div id="bulkPreviewWrap" style="display:none;margin-top:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+          <div id="bulkSummary" style="font-size:12.5px;color:var(--muted);font-family:'JetBrains Mono',monospace;"></div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn-ghost" id="bulkSelectAllBtn" style="font-size:12px;padding:7px 12px;">تحديد الكل</button>
+            <button type="button" class="btn-ghost" id="bulkClearBtn" style="font-size:12px;padding:7px 12px;">إلغاء الكل</button>
+          </div>
+        </div>
+        <div style="border:1px solid var(--line);border-radius:8px;overflow:hidden;">
+          <div style="display:grid;grid-template-columns:30px 1.3fr 1fr 1fr 1fr;gap:8px;padding:8px 12px;background:var(--panel-alt);font-size:10.5px;color:var(--muted);font-weight:700;">
+            <span></span><span>الاسم</span><span>الهاتف</span><span>نوع السيارة</span><span>الموديل</span>
+          </div>
+          <div id="bulkPreviewList" style="max-height:340px;overflow-y:auto;"></div>
+        </div>
+        <div class="form-actions" style="margin-top:14px;">
+          <button type="button" class="btn-primary" id="bulkConfirmBtn">تأكيد استيراد المحدد</button>
+          <button type="button" class="btn-ghost" id="bulkCancelBtn">إلغاء</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <span class="tag" style="color:#25D366;border-color:#25D36680;">WA</span>
+      <h2>رسائل واتساب جماعية</h2>
+    </div>
+    <div class="panel-body">
+      <p style="font-size:12.5px;color:var(--muted);margin:0 0 14px;line-height:1.9;">
+        اكتب رسالة واحدة، وسيفتح لك التطبيق محادثة واتساب لكل عميل بالتتالي مع الرسالة جاهزة — تضغط "إرسال" داخل واتساب ثم "التالي" هنا للانتقال للعميل التالي.
+        استخدم <span class="mono" style="color:#25D366;">{name}</span> داخل الرسالة ليتم استبدالها تلقائياً باسم كل عميل.
+      </p>
+      <textarea id="waMessage" rows="3" placeholder="مرحباً {name}، معك شعاع الهندسة للفحص والبرمجة..."
+        style="width:100%;background:var(--panel-alt);border:1px solid var(--line);border-radius:8px;padding:12px;color:var(--text);font-family:'Tajawal',sans-serif;font-size:13.5px;resize:vertical;margin-bottom:12px;"></textarea>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn-primary" id="waStartBtn" style="background:#25D366;color:#08150F;">بدء الإرسال التسلسلي لنتائج البحث الحالية</button>
+      </div>
+      <div class="status" id="waStatus"></div>
+
+      <div id="waQueueWrap" style="display:none;margin-top:16px;padding:16px;border:1px solid #25D36640;border-radius:10px;background:rgba(37,211,102,.05);">
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;font-family:'JetBrains Mono',monospace;" id="waProgress"></div>
+        <div style="font-weight:700;font-size:15px;margin-bottom:4px;" id="waCurrentName"></div>
+        <div class="cust-phone" style="margin-bottom:14px;" id="waCurrentPhone"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a id="waOpenChatBtn" href="#" target="_blank" rel="noopener" class="btn-primary" style="background:#25D366;color:#08150F;text-decoration:none;">فتح محادثة واتساب لهذا العميل</a>
+          <button type="button" class="btn-ghost" id="waNextBtn">تخطي / التالي ⬅</button>
+          <button type="button" class="btn-ghost" id="waStopBtn">إنهاء</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <span class="tag" id="formTag">NEW</span>
+      <h2 id="formTitle">فتح سجل عميل جديد</h2>
+    </div>
+    <div class="panel-body">
+      <form id="customerForm">
+        <div class="field">
+          <label>اسم العميل</label>
+          <input type="text" id="f_name" placeholder="أحمد الشمري" required>
+        </div>
+        <div class="field">
+          <label>رقم الهاتف</label>
+          <input type="tel" id="f_phone" class="mono" placeholder="05xxxxxxxx" required>
+        </div>
+        <div class="field">
+          <label>نوع السيارة</label>
+          <input type="text" id="f_type" placeholder="تويوتا" required>
+        </div>
+        <div class="field">
+          <label>الموديل</label>
+          <input type="text" id="f_model" class="mono" placeholder="كامري 2022" required>
+        </div>
+        <div class="field">
+          <label>رقم اللوحة (اختياري)</label>
+          <input type="text" id="f_plate" class="mono" placeholder="أ ب ج 1234">
+        </div>
+        <div class="field">
+          <label>تصنيف العميل</label>
+          <select id="f_category" style="border:1px solid var(--line);border-radius:8px;padding:11px 12px;font-family:inherit;font-size:14px;background:var(--panel-alt);color:var(--text);">
+            <option value="normal">عادي</option>
+            <option value="vip">VIP</option>
+            <option value="late">متأخر بالدفع</option>
+          </select>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" id="submitBtn">حفظ العميل</button>
+          <button type="button" class="btn-ghost" id="cancelEditBtn" style="display:none;">إلغاء التعديل</button>
+        </div>
+      </form>
+      <div class="status" id="formStatus"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head" style="justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="tag">DB</span>
+        <h2>قائمة العملاء</h2>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-outline-danger" id="exportBtn" style="color:var(--mint);border-color:var(--mint-dim);">تصدير نسخة احتياطية</button>
+        <label for="importFile" class="btn-outline-danger" style="color:var(--amber);border-color:rgba(242,169,59,.4);cursor:pointer;display:inline-flex;align-items:center;">استيراد نسخة</label>
+        <input type="file" id="importFile" accept="application/json,.json" style="display:none;">
+        <button class="btn-ghost" id="textBackupBtn" style="font-size:12px;padding:8px 14px;">نسخ/لصق كنص (بديل)</button>
+      </div>
+    </div>
+    <div class="panel-body" style="padding-top:16px;">
+      <div class="toolbar">
+        <div class="search-box">
+          <input type="text" id="searchBox" placeholder="ابحث بالاسم، الهاتف، أو نوع السيارة...">
+        </div>
+      </div>
+    </div>
+    <div class="row-head" id="rowHead">
+      <div style="display:grid;grid-template-columns:1.4fr 1.1fr 1.4fr auto;gap:12px;">
+        <span>الاسم</span><span>الهاتف</span><span>السيارة</span><span>إجراءات</span>
+      </div>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="empty" id="emptyState" style="display:none;"></div>
+  </div>
+
+  <footer>SHUAA_ALHANDASA::LOCAL_STORAGE — البيانات محفوظة داخل هذا المتصفح فقط</footer>
+</div>
+
+<div class="modal-overlay" id="customerModal" style="display:none;">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h3 id="modalCustName">—</h3>
+        <div class="sub" id="modalCustSub">—</div>
+      </div>
+      <button class="modal-close" id="modalCloseBtn">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="modal-section-title">🛠️ سجل الخدمة والصيانة</div>
+      <div id="serviceListWrap">
+        <div class="mini-table-row head">
+          <span>التاريخ</span><span>الوصف</span><span>التكلفة</span><span></span>
+        </div>
+        <div id="serviceList"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1.6fr 90px auto;gap:8px;margin-top:12px;">
+        <input type="date" id="svcDate" style="background:var(--panel-alt);border:1px solid var(--line);border-radius:6px;padding:8px;color:var(--text);font-size:12.5px;">
+        <input type="text" id="svcDesc" placeholder="نوع الخدمة (فحص كمبيوتر، برمجة مفتاح...)" style="background:var(--panel-alt);border:1px solid var(--line);border-radius:6px;padding:8px;color:var(--text);font-size:12.5px;">
+        <input type="number" id="svcCost" placeholder="التكلفة" style="background:var(--panel-alt);border:1px solid var(--line);border-radius:6px;padding:8px;color:var(--text);font-size:12.5px;">
+        <button type="button" class="btn-primary" id="svcAddBtn" style="padding:8px 14px;font-size:12.5px;">إضافة</button>
+      </div>
+      <div class="status" id="svcStatus"></div>
+
+      <div style="height:1px;background:var(--line);margin:22px 0;"></div>
+
+      <div class="modal-section-title">🧾 فاتورة / عرض سعر</div>
+      <div style="display:flex;gap:16px;margin-bottom:14px;font-size:13px;">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="radio" name="docType" value="invoice" checked> فاتورة
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="radio" name="docType" value="quote"> عرض سعر
+        </label>
+      </div>
+
+      <div class="mini-table-row head" style="grid-template-columns:1.6fr 60px 90px auto;">
+        <span>الوصف</span><span>الكمية</span><span>السعر</span><span></span>
+      </div>
+      <div id="invItemsList"></div>
+      <button type="button" class="btn-ghost" id="invAddRowBtn" style="margin-top:10px;font-size:12.5px;padding:8px 14px;">+ إضافة بند</button>
+
+      <div class="inv-total">
+        <span>الإجمالي</span>
+        <span class="amt mono" id="invTotal">0.00 ريال</span>
+      </div>
+
+      <div class="form-actions" style="margin-top:16px;">
+        <button type="button" class="btn-primary" id="invGenerateBtn">🖨️ إنشاء ومعاينة للطباعة / PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="textBackupModal" style="display:none;">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h3>نسخ احتياطي كنص (بديل)</h3>
+        <div class="sub" id="textBackupTabs" style="direction:rtl;">
+          <button type="button" class="small-btn" id="tabExportBtn" style="border-color:var(--mint-dim);color:var(--mint);">تصدير (نسخ)</button>
+          <button type="button" class="small-btn" id="tabImportBtn">استيراد (لصق)</button>
+        </div>
+      </div>
+      <button class="modal-close" id="textBackupCloseBtn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="textExportPane">
+        <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px;line-height:1.8;">
+          اضغط داخل الصندوق ← اضغط ضغطة مطوّلة ← اختر "تحديد الكل" ثم "نسخ". احفظ النص المنسوخ في تطبيق ملاحظات كنسخة احتياطية.
+        </p>
+        <textarea id="textExportArea" readonly rows="10" style="width:100%;background:var(--panel-alt);border:1px solid var(--line);border-radius:8px;padding:12px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:11px;direction:ltr;"></textarea>
+      </div>
+      <div id="textImportPane" style="display:none;">
+        <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px;line-height:1.8;">
+          الصق هنا النص الذي نسخته سابقاً من النسخة الاحتياطية (يبدأ بـ <span class="mono">[</span> وينتهي بـ <span class="mono">]</span>) ثم اضغط استيراد.
+        </p>
+        <textarea id="textImportArea" rows="10" placeholder='[{"id":"...","name":"...","phone":"..."}]' style="width:100%;background:var(--panel-alt);border:1px solid var(--line);border-radius:8px;padding:12px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:11px;direction:ltr;"></textarea>
+        <button type="button" class="btn-primary" id="textImportConfirmBtn" style="margin-top:12px;">استيراد من النص</button>
+        <div class="status" id="textImportStatus"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+let customers = [];
+let editingId = null;
+let storageAvailable = true;
+let memoryFallback = [];
+const STORAGE_KEY = 'shuaa_alhandasa_customers';
+
+function checkStorage(){
+  try{
+    const testKey = '__shuaa_test__';
+    localStorage.setItem(testKey, '1');
+    localStorage.removeItem(testKey);
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+storageAvailable = checkStorage();
+
+const listEl = document.getElementById('list');
+const rowHead = document.getElementById('rowHead');
+const emptyState = document.getElementById('emptyState');
+const counterNum = document.getElementById('counterNum');
+const formStatus = document.getElementById('formStatus');
+const form = document.getElementById('customerForm');
+const searchBox = document.getElementById('searchBox');
+const cancelEditBtn = document.getElementById('cancelEditBtn');
+const submitBtn = document.getElementById('submitBtn');
+const formTitle = document.getElementById('formTitle');
+const formTag = document.getElementById('formTag');
+const exportBtn = document.getElementById('exportBtn');
+const importFile = document.getElementById('importFile');
+const storageBanner = document.getElementById('storageBanner');
+const liveLabel = document.getElementById('liveLabel');
+
+if(!storageAvailable){
+  storageBanner.style.display = 'block';
+  storageBanner.textContent = '⚠️ التخزين الدائم غير متاح في وضع المعاينة الحالي. البيانات ستُحفظ مؤقتاً فقط لهذه الجلسة. حمّل الملف وافتحه مباشرة من متصفحك لحفظ البيانات بشكل دائم.';
+  liveLabel.textContent = 'وضع مؤقت (بدون حفظ دائم)';
+  liveLabel.parentElement.style.color = 'var(--amber)';
+  liveLabel.parentElement.querySelector('.dot').style.background = 'var(--amber)';
+  liveLabel.parentElement.querySelector('.dot').style.boxShadow = '0 0 8px var(--amber)';
+}
+
+function setStatus(msg, type){
+  formStatus.textContent = msg || '';
+  formStatus.className = 'status' + (type ? ' ' + type : '');
+}
+
+function saveToDisk(list){
+  if(storageAvailable){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  }else{
+    memoryFallback = list;
+  }
+}
+
+function loadCustomers(){
+  try{
+    let loaded;
+    if(storageAvailable){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      loaded = raw ? JSON.parse(raw) : [];
+    }else{
+      loaded = memoryFallback;
+    }
+    loaded.sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+    customers = loaded;
+    render();
+    renderStats();
+  }catch(e){
+    listEl.innerHTML = '';
+    emptyState.style.display = 'block';
+    emptyState.innerHTML = '<span class="big">⚠️</span>تعذر تحميل البيانات، حاول تحديث الصفحة';
+  }
+}
+
+function formatPhoneForWhatsapp(phone){
+  let p = phone.replace(/[^\d+]/g, '');
+  if(p.startsWith('+')) p = p.slice(1);
+  else if(p.startsWith('00')) p = p.slice(2);
+  else if(p.startsWith('0')) p = '966' + p.slice(1);
+  return p;
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, m => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[m]));
+}
+
+let showAll = false;
+
+function render(){
+  const q = searchBox.value.trim().toLowerCase();
+  counterNum.textContent = String(customers.length).padStart(3,'0');
+
+  if(!q && !showAll){
+    rowHead.style.display = 'none';
+    listEl.innerHTML = '';
+    emptyState.style.display = 'block';
+    emptyState.innerHTML = customers.length === 0
+      ? '<span class="big">🛠️</span>لا يوجد عملاء بعد — افتح أول سجل من الأعلى'
+      : '<span class="big">🔍</span>ابحث بالاسم أو رقم الجوال لعرض بيانات العميل<br><button type="button" id="showAllBtn" style="margin-top:14px;background:transparent;border:1px solid var(--line);color:var(--muted);padding:8px 16px;border-radius:8px;font-size:12.5px;cursor:pointer;font-family:inherit;">أو عرض كل العملاء (' + customers.length + ')</button>';
+    const showAllBtn = document.getElementById('showAllBtn');
+    if(showAllBtn){
+      showAllBtn.addEventListener('click', () => { showAll = true; render(); });
+    }
+    return;
+  }
+
+  const filtered = q ? customers.filter(c =>
+    c.name.toLowerCase().includes(q) ||
+    c.phone.toLowerCase().includes(q) ||
+    c.carType.toLowerCase().includes(q) ||
+    c.carModel.toLowerCase().includes(q) ||
+    (c.plateNumber || '').toLowerCase().includes(q)
+  ) : customers;
+
+  if(filtered.length === 0){
+    rowHead.style.display = 'none';
+    listEl.innerHTML = '';
+    emptyState.style.display = 'block';
+    emptyState.innerHTML = '<span class="big">🔍</span>لا توجد نتائج مطابقة للبحث';
+    return;
+  }
+  rowHead.style.display = '';
+  emptyState.style.display = 'none';
+
+  const catBadge = {
+    vip: '<span class="cat-badge cat-vip">VIP</span>',
+    late: '<span class="cat-badge cat-late">متأخر</span>',
+    normal: ''
+  };
+
+  listEl.innerHTML = filtered.map(c => `
+    <div class="row">
+      <div class="cust-name">${catBadge[c.category || 'normal']}${escapeHtml(c.name)}</div>
+      <div class="cust-phone">${escapeHtml(c.phone)}</div>
+      <div><span class="car-tag">${escapeHtml(c.carType)} · ${escapeHtml(c.carModel)}${c.plateNumber ? ' · ' + escapeHtml(c.plateNumber) : ''}</span></div>
+      <div class="row-actions">
+        <button class="icon-btn" data-id="${c.id}" data-action="detail" style="border-color:var(--line);color:var(--text);">📋 التفاصيل</button>
+        <a class="icon-btn call" href="tel:${escapeHtml(c.phone)}" style="text-decoration:none;display:inline-flex;align-items:center;">📞 اتصال</a>
+        <a class="icon-btn wa" href="https://wa.me/${formatPhoneForWhatsapp(c.phone)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;">💬 واتساب</a>
+        <button class="icon-btn edit" data-id="${c.id}">تعديل</button>
+        <button class="icon-btn del" data-id="${c.id}">حذف</button>
+      </div>
+    </div>
+  `).join('');
+
+  listEl.querySelectorAll('.icon-btn.edit').forEach(btn=>{
+    btn.addEventListener('click', () => startEdit(btn.dataset.id));
+  });
+  listEl.querySelectorAll('.icon-btn.del').forEach(btn=>{
+    btn.addEventListener('click', () => deleteCustomer(btn.dataset.id));
+  });
+  listEl.querySelectorAll('[data-action="detail"]').forEach(btn=>{
+    btn.addEventListener('click', () => openCustomerModal(btn.dataset.id));
+  });
+}
+
+function startEdit(id){
+  const c = customers.find(x => x.id === id);
+  if(!c) return;
+  editingId = id;
+  document.getElementById('f_name').value = c.name;
+  document.getElementById('f_phone').value = c.phone;
+  document.getElementById('f_type').value = c.carType;
+  document.getElementById('f_model').value = c.carModel;
+  document.getElementById('f_plate').value = c.plateNumber || '';
+  document.getElementById('f_category').value = c.category || 'normal';
+  formTitle.textContent = 'تعديل بيانات العميل';
+  formTag.textContent = 'EDIT';
+  submitBtn.textContent = 'حفظ التعديلات';
+  cancelEditBtn.style.display = 'inline-block';
+  setStatus('');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+cancelEditBtn.addEventListener('click', resetForm);
+
+function resetForm(){
+  editingId = null;
+  form.reset();
+  document.getElementById('f_category').value = 'normal';
+  formTitle.textContent = 'فتح سجل عميل جديد';
+  formTag.textContent = 'NEW';
+  submitBtn.textContent = 'حفظ العميل';
+  cancelEditBtn.style.display = 'none';
+  setStatus('');
+}
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = document.getElementById('f_name').value.trim();
+  const phone = document.getElementById('f_phone').value.trim();
+  const carType = document.getElementById('f_type').value.trim();
+  const carModel = document.getElementById('f_model').value.trim();
+  const plateNumber = document.getElementById('f_plate').value.trim();
+  const category = document.getElementById('f_category').value;
+
+  if(!name || !phone || !carType || !carModel){
+    setStatus('يرجى تعبئة جميع الحقول', 'err');
+    return;
+  }
+
+  submitBtn.disabled = true;
+  setStatus('جارٍ الحفظ...', '');
+
+  const id = editingId || ('c' + Date.now() + Math.random().toString(36).slice(2,7));
+  const existing = editingId ? customers.find(c=>c.id===editingId) : null;
+  const record = {
+    id, name, phone, carType, carModel, plateNumber, category,
+    services: existing?.services || [],
+    createdAt: existing?.createdAt || Date.now()
+  };
+
+  try{
+    const others = customers.filter(c => c.id !== id);
+    saveToDisk([...others, record]);
+    setStatus(editingId ? 'تم تحديث بيانات العميل' : 'تم حفظ العميل بنجاح', 'ok');
+    resetForm();
+    loadCustomers();
+  }catch(err){
+    setStatus('حدث خطأ أثناء الحفظ، تأكد من أن المتصفح يسمح بالتخزين المحلي', 'err');
+  }finally{
+    submitBtn.disabled = false;
+  }
+});
+
+function deleteCustomer(id){
+  if(!confirm('هل تريد حذف بيانات هذا العميل؟')) return;
+  try{
+    saveToDisk(customers.filter(c => c.id !== id));
+    if(editingId === id) resetForm();
+    loadCustomers();
+  }catch(err){
+    alert('تعذر حذف العميل، حاول مرة أخرى');
+  }
+}
+
+searchBox.addEventListener('input', render);
+
+exportBtn.addEventListener('click', () => {
+  try{
+    const blob = new Blob([JSON.stringify(customers, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'shuaa-alhandasa-backup-' + new Date().toISOString().slice(0,10) + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  }catch(err){
+    alert('تعذر إنشاء النسخة الاحتياطية');
+  }
+});
+
+importFile.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const incoming = JSON.parse(reader.result);
+      if(!Array.isArray(incoming)) throw new Error('invalid format');
+      const existingIds = new Set(customers.map(c => c.id));
+      const merged = [...customers];
+      let added = 0;
+      incoming.forEach(c => {
+        if(c && c.id && !existingIds.has(c.id)){
+          merged.push(c);
+          added++;
+        }
+      });
+      saveToDisk(merged);
+      loadCustomers();
+      alert('تم استيراد ' + added + ' عميل جديد بنجاح');
+    }catch(err){
+      alert('ملف النسخة الاحتياطية غير صالح');
+    }finally{
+      importFile.value = '';
+    }
+  };
+  reader.readAsText(file);
+});
+
+loadCustomers();
+
+/* ---------- Bulk import ---------- */
+const bulkFileBtn = document.getElementById('bulkFileBtn');
+const bulkFile = document.getElementById('bulkFile');
+const bulkText = document.getElementById('bulkText');
+const bulkParseBtn = document.getElementById('bulkParseBtn');
+const bulkStatus = document.getElementById('bulkStatus');
+const bulkPreviewWrap = document.getElementById('bulkPreviewWrap');
+const bulkPreviewList = document.getElementById('bulkPreviewList');
+const bulkSummary = document.getElementById('bulkSummary');
+const bulkSelectAllBtn = document.getElementById('bulkSelectAllBtn');
+const bulkClearBtn = document.getElementById('bulkClearBtn');
+const bulkConfirmBtn = document.getElementById('bulkConfirmBtn');
+const bulkCancelBtn = document.getElementById('bulkCancelBtn');
+
+let bulkRows = [];
+
+bulkFileBtn.addEventListener('click', () => bulkFile.click());
+bulkFile.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => { bulkText.value = reader.result; };
+  reader.onerror = () => { bulkStatus.textContent = 'تعذر قراءة الملف'; bulkStatus.className = 'status err'; };
+  reader.readAsText(file, 'UTF-8');
+  bulkFile.value = '';
+});
+
+function extractPhone(str){
+  const match = str.match(/(\+?\d[\d\s\-()]{6,16}\d)/);
+  if(!match) return null;
+  const raw = match[0];
+  const cleaned = raw.replace(/[\s\-()]/g, '');
+  return { raw, cleaned };
+}
+
+function decodeQuotedPrintable(str){
+  const bytes = [];
+  for(let i = 0; i < str.length; i++){
+    if(str[i] === '=' && /^[0-9A-Fa-f]{2}$/.test(str.substr(i+1, 2))){
+      bytes.push(parseInt(str.substr(i+1, 2), 16));
+      i += 2;
+    }else{
+      bytes.push(str.charCodeAt(i));
+    }
+  }
+  try{
+    return new TextDecoder('utf-8').decode(new Uint8Array(bytes));
+  }catch(e){
+    return str;
+  }
+}
+
+function unfoldVcf(text){
+  text = text.replace(/\r\n/g, '\n');
+  text = text.replace(/=\n/g, '');       // QP soft line breaks
+  text = text.replace(/\n[ \t]/g, '');   // standard vCard line folding
+  return text;
+}
+
+function parseVcfRaw(text){
+  const rows = [];
+  const unfolded = unfoldVcf(text);
+  const cards = unfolded.split(/BEGIN:VCARD/i).slice(1);
+  cards.forEach(chunk => {
+    const fnMatch = chunk.match(/^FN([^:\n]*):(.*)$/im);
+    const nMatch = chunk.match(/^N([^:\n]*):(.*)$/im);
+    let name = '';
+
+    if(fnMatch){
+      const isQP = /QUOTED-PRINTABLE/i.test(fnMatch[1]);
+      name = (isQP ? decodeQuotedPrintable(fnMatch[2]) : fnMatch[2]).replace(/\\,/g, ',').trim();
+    }
+    if(!name && nMatch){
+      const isQP = /QUOTED-PRINTABLE/i.test(nMatch[1]);
+      const rawVal = isQP ? decodeQuotedPrintable(nMatch[2]) : nMatch[2];
+      const parts = rawVal.split(';').map(p => p.trim()).filter(Boolean);
+      name = parts.reverse().join(' ').trim();
+    }
+
+    const telMatches = [...chunk.matchAll(/^TEL[^:]*:([+\d\s\-().]+)$/gim)];
+    if(telMatches.length === 0) return;
+    const cellMatch = telMatches.find(m => /CELL|MOBILE/i.test(m[0]));
+    const phoneRaw = (cellMatch || telMatches[0])[1];
+    const phone = phoneRaw.replace(/[\s\-().]/g, '');
+    if(!phone || phone.length < 7) return;
+    rows.push({ name: name || 'بدون اسم', phone, carType: '', carModel: '' });
+  });
+  return rows;
+}
+
+function parseLinesRaw(text){
+  const rows = [];
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  let startIdx = 0;
+  if(lines.length){
+    const firstLower = lines[0].toLowerCase();
+    if(/(name|phone|اسم|هاتف|جوال|رقم)/.test(firstLower) && !extractPhone(lines[0])){
+      startIdx = 1;
+    }
+  }
+  for(let i = startIdx; i < lines.length; i++){
+    const line = lines[i];
+    let parts = line.split(/\t|,/).map(p => p.trim()).filter(Boolean);
+    let name = '', phone = '', carType = '', carModel = '';
+
+    if(parts.length >= 2 && extractPhone(parts.join(' '))){
+      const phoneIdx = parts.findIndex(p => extractPhone(p) && extractPhone(p).cleaned.length >= 7);
+      if(phoneIdx !== -1){
+        phone = extractPhone(parts[phoneIdx]).cleaned;
+        const rest = parts.filter((_, idx) => idx !== phoneIdx);
+        name = rest[0] || '';
+        carType = rest[1] || '';
+        carModel = rest[2] || '';
+      }
+    }
+    if(!phone){
+      const found = extractPhone(line);
+      if(found){
+        phone = found.cleaned;
+        name = line.replace(found.raw, '').replace(/[,\-|]+/g,' ').trim();
+      }
+    }
+    if(!phone || phone.length < 7) continue;
+    if(!name) name = 'بدون اسم';
+    rows.push({ name, phone, carType, carModel });
+  }
+  return rows;
+}
+
+function parseBulkText(text){
+  const existingPhones = new Set(customers.map(c => c.phone.replace(/[\s\-()]/g,'')));
+  const seenInBatch = new Set();
+
+  const rawRows = /BEGIN:VCARD/i.test(text) ? parseVcfRaw(text) : parseLinesRaw(text);
+
+  return rawRows.map((r, i) => {
+    const isDup = existingPhones.has(r.phone) || seenInBatch.has(r.phone);
+    seenInBatch.add(r.phone);
+    return {
+      tempId: 'b' + i + Math.random().toString(36).slice(2,6),
+      name: r.name, phone: r.phone, carType: r.carType, carModel: r.carModel,
+      include: !isDup,
+      duplicate: isDup
+    };
+  });
+}
+
+function renderBulkPreview(){
+  const dupCount = bulkRows.filter(r => r.duplicate).length;
+  bulkSummary.textContent = `تم العثور على ${bulkRows.length} سجل — ${dupCount} مكرر (غير محدد افتراضياً)`;
+
+  bulkPreviewList.innerHTML = bulkRows.map(r => `
+    <div style="display:grid;grid-template-columns:30px 1.3fr 1fr 1fr 1fr;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line-soft);align-items:center;${r.duplicate ? 'opacity:.6;' : ''}">
+      <input type="checkbox" data-id="${r.tempId}" class="bulk-include" ${r.include ? 'checked' : ''}>
+      <input type="text" data-id="${r.tempId}" data-field="name" value="${escapeHtml(r.name)}" style="background:var(--panel-alt);border:1px solid var(--line);border-radius:6px;padding:6px 8px;color:var(--text);font-size:12.5px;">
+      <input type="text" data-id="${r.tempId}" data-field="phone" value="${escapeHtml(r.phone)}" style="background:var(--panel-alt);border:1px solid var(--line);border-radius:6px;padding:6px 8px;color:var(--text);font-size:12.5px;font-family:'JetBrains Mono',monospace;direction:ltr;">
+      <input type="text" data-id="${r.tempId}" data-field="carType" value="${escapeHtml(r.carType)}" placeholder="${r.duplicate ? 'مكرر' : '—'}" style="background:var(--panel-alt);border:1px solid var(--line);border-radius:6px;padding:6px 8px;color:var(--text);font-size:12.5px;">
+      <input type="text" data-id="${r.tempId}" data-field="carModel" value="${escapeHtml(r.carModel)}" placeholder="—" style="background:var(--panel-alt);border:1px solid var(--line);border-radius:6px;padding:6px 8px;color:var(--text);font-size:12.5px;">
+    </div>
+  `).join('');
+
+  bulkPreviewList.querySelectorAll('.bulk-include').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const row = bulkRows.find(r => r.tempId === cb.dataset.id);
+      if(row) row.include = cb.checked;
+    });
+  });
+  bulkPreviewList.querySelectorAll('input[data-field]').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const row = bulkRows.find(r => r.tempId === inp.dataset.id);
+      if(row) row[inp.dataset.field] = inp.value;
+    });
+  });
+}
+
+bulkParseBtn.addEventListener('click', () => {
+  const text = bulkText.value.trim();
+  if(!text){
+    bulkStatus.textContent = 'الصق البيانات أو اختر ملفاً أولاً';
+    bulkStatus.className = 'status err';
+    return;
+  }
+  bulkRows = parseBulkText(text);
+  if(bulkRows.length === 0){
+    bulkStatus.textContent = 'لم يتم العثور على أي أرقام هواتف صالحة في النص';
+    bulkStatus.className = 'status err';
+    bulkPreviewWrap.style.display = 'none';
+    return;
+  }
+  bulkStatus.textContent = '';
+  bulkPreviewWrap.style.display = 'block';
+  renderBulkPreview();
+});
+
+bulkSelectAllBtn.addEventListener('click', () => {
+  bulkRows.forEach(r => r.include = true);
+  renderBulkPreview();
+});
+bulkClearBtn.addEventListener('click', () => {
+  bulkRows.forEach(r => r.include = false);
+  renderBulkPreview();
+});
+bulkCancelBtn.addEventListener('click', () => {
+  bulkRows = [];
+  bulkPreviewWrap.style.display = 'none';
+  bulkText.value = '';
+  bulkStatus.textContent = '';
+});
+
+bulkConfirmBtn.addEventListener('click', () => {
+  const selected = bulkRows.filter(r => r.include && r.name && r.phone);
+  if(selected.length === 0){
+    bulkStatus.textContent = 'لم تحدد أي سجل للاستيراد';
+    bulkStatus.className = 'status err';
+    return;
+  }
+  const now = Date.now();
+  const newRecords = selected.map((r, idx) => ({
+    id: 'c' + now + idx + Math.random().toString(36).slice(2,5),
+    name: r.name,
+    phone: r.phone,
+    carType: r.carType || 'غير محدد',
+    carModel: r.carModel || 'غير محدد',
+    plateNumber: '',
+    category: 'normal',
+    services: [],
+    createdAt: now
+  }));
+  try{
+    saveToDisk([...customers, ...newRecords]);
+    bulkRows = [];
+    bulkPreviewWrap.style.display = 'none';
+    bulkText.value = '';
+    bulkStatus.textContent = `تم استيراد ${newRecords.length} عميل بنجاح`;
+    bulkStatus.className = 'status ok';
+    loadCustomers();
+  }catch(err){
+    bulkStatus.textContent = 'حدث خطأ أثناء الاستيراد';
+    bulkStatus.className = 'status err';
+  }
+});
+
+/* ---------- Bulk WhatsApp sender ---------- */
+const waMessage = document.getElementById('waMessage');
+const waStartBtn = document.getElementById('waStartBtn');
+const waStatus = document.getElementById('waStatus');
+const waQueueWrap = document.getElementById('waQueueWrap');
+const waProgress = document.getElementById('waProgress');
+const waCurrentName = document.getElementById('waCurrentName');
+const waCurrentPhone = document.getElementById('waCurrentPhone');
+const waOpenChatBtn = document.getElementById('waOpenChatBtn');
+const waNextBtn = document.getElementById('waNextBtn');
+const waStopBtn = document.getElementById('waStopBtn');
+
+let waQueue = [];
+let waIndex = 0;
+
+function setWaStatus(msg, type){
+  waStatus.textContent = msg || '';
+  waStatus.className = 'status' + (type ? ' ' + type : '');
+}
+
+function showCurrentWaTarget(){
+  if(waIndex >= waQueue.length){
+    waQueueWrap.style.display = 'none';
+    setWaStatus(`تم الانتهاء من قائمة الإرسال (${waQueue.length} عميل)`, 'ok');
+    return;
+  }
+  const c = waQueue[waIndex];
+  waProgress.textContent = (waIndex + 1) + ' من ' + waQueue.length;
+  waCurrentName.textContent = c.name;
+  waCurrentPhone.textContent = c.phone;
+  const msg = waMessage.value.replace(/\{name\}/g, c.name);
+  waOpenChatBtn.href = 'https://wa.me/' + formatPhoneForWhatsapp(c.phone) + '?text=' + encodeURIComponent(msg);
+}
+
+waStartBtn.addEventListener('click', () => {
+  const template = waMessage.value.trim();
+  if(!template){
+    setWaStatus('اكتب نص الرسالة أولاً', 'err');
+    return;
+  }
+  const q = searchBox.value.trim().toLowerCase();
+  let recipients;
+  if(q){
+    recipients = customers.filter(c =>
+      c.name.toLowerCase().includes(q) ||
+      c.phone.toLowerCase().includes(q) ||
+      c.carType.toLowerCase().includes(q) ||
+      c.carModel.toLowerCase().includes(q)
+    );
+  } else if(showAll){
+    recipients = customers;
+  } else {
+    setWaStatus('ابحث عن عملاء محددين، أو اضغط "عرض كل العملاء" في قائمة العملاء أولاً لتحديد المستلمين', 'err');
+    return;
+  }
+  if(recipients.length === 0){
+    setWaStatus('لا يوجد عملاء مطابقين لتحديدهم كمستلمين', 'err');
+    return;
+  }
+  waQueue = recipients;
+  waIndex = 0;
+  waQueueWrap.style.display = 'block';
+  setWaStatus('');
+  showCurrentWaTarget();
+});
+
+waNextBtn.addEventListener('click', () => {
+  waIndex++;
+  showCurrentWaTarget();
+});
+
+waStopBtn.addEventListener('click', () => {
+  waQueueWrap.style.display = 'none';
+  setWaStatus(`تم إيقاف الإرسال — تم الوصول لـ ${waIndex} من ${waQueue.length}`, '');
+});
+
+/* ---------- Customer detail modal: service history + invoice ---------- */
+const customerModal = document.getElementById('customerModal');
+const modalCustName = document.getElementById('modalCustName');
+const modalCustSub = document.getElementById('modalCustSub');
+const modalCloseBtn = document.getElementById('modalCloseBtn');
+const serviceList = document.getElementById('serviceList');
+const svcDate = document.getElementById('svcDate');
+const svcDesc = document.getElementById('svcDesc');
+const svcCost = document.getElementById('svcCost');
+const svcAddBtn = document.getElementById('svcAddBtn');
+const svcStatus = document.getElementById('svcStatus');
+const invItemsList = document.getElementById('invItemsList');
+const invAddRowBtn = document.getElementById('invAddRowBtn');
+const invTotal = document.getElementById('invTotal');
+const invGenerateBtn = document.getElementById('invGenerateBtn');
+
+let activeCustomerId = null;
+let invItems = [];
+
+function openCustomerModal(id){
+  const c = customers.find(x => x.id === id);
+  if(!c) return;
+  activeCustomerId = id;
+  if(!c.services) c.services = [];
+  modalCustName.textContent = c.name;
+  modalCustSub.textContent = c.phone + '  ·  ' + c.carType + ' ' + c.carModel;
+  svcDate.value = new Date().toISOString().slice(0,10);
+  svcDesc.value = '';
+  svcCost.value = '';
+  setSvcStatus('');
+  invItems = [];
+  renderServiceList();
+  renderInvItems();
+  customerModal.style.display = 'flex';
+}
+
+function closeCustomerModal(){
+  customerModal.style.display = 'none';
+  activeCustomerId = null;
+}
+modalCloseBtn.addEventListener('click', closeCustomerModal);
+customerModal.addEventListener('click', (e) => { if(e.target === customerModal) closeCustomerModal(); });
+
+function setSvcStatus(msg, type){
+  svcStatus.textContent = msg || '';
+  svcStatus.className = 'status' + (type ? ' ' + type : '');
+}
+
+function getActiveCustomer(){
+  return customers.find(c => c.id === activeCustomerId);
+}
+
+function renderServiceList(){
+  const c = getActiveCustomer();
+  if(!c) return;
+  const services = c.services || [];
+  if(services.length === 0){
+    serviceList.innerHTML = '<div style="padding:14px 0;color:var(--muted);font-size:12.5px;">لا يوجد سجل خدمة بعد لهذا العميل</div>';
+    return;
+  }
+  const sorted = [...services].sort((a,b) => (b.date||'').localeCompare(a.date||''));
+  serviceList.innerHTML = sorted.map(s => `
+    <div class="mini-table-row">
+      <span class="mono" style="color:var(--muted);">${escapeHtml(s.date || '—')}</span>
+      <span>${escapeHtml(s.desc)}</span>
+      <span class="mono">${s.cost ? Number(s.cost).toFixed(2) : '—'}</span>
+      <div style="display:flex;gap:4px;">
+        <button type="button" class="small-btn" data-add-inv="${s.id}" style="color:var(--mint);border-color:var(--mint-dim);" title="إضافة للفاتورة">🧾</button>
+        <button type="button" class="small-btn" data-del-svc="${s.id}">حذف</button>
+      </div>
+    </div>
+  `).join('');
+
+  serviceList.querySelectorAll('[data-del-svc]').forEach(btn=>{
+    btn.addEventListener('click', () => deleteServiceEntry(btn.dataset.delSvc));
+  });
+  serviceList.querySelectorAll('[data-add-inv]').forEach(btn=>{
+    btn.addEventListener('click', () => {
+      const s = (getActiveCustomer().services || []).find(x => x.id === btn.dataset.addInv);
+      if(s){
+        invItems.push({ id: 'i'+Date.now()+Math.random().toString(36).slice(2,5), desc: s.desc, qty: 1, price: s.cost || 0 });
+        renderInvItems();
+      }
+    });
+  });
+}
+
+svcAddBtn.addEventListener('click', () => {
+  const c = getActiveCustomer();
+  if(!c) return;
+  const desc = svcDesc.value.trim();
+  if(!desc){
+    setSvcStatus('اكتب وصف الخدمة أولاً', 'err');
+    return;
+  }
+  if(!c.services) c.services = [];
+  c.services.push({
+    id: 's' + Date.now() + Math.random().toString(36).slice(2,5),
+    date: svcDate.value || new Date().toISOString().slice(0,10),
+    desc,
+    cost: svcCost.value ? Number(svcCost.value) : 0
+  });
+  try{
+    saveToDisk(customers);
+    svcDesc.value = '';
+    svcCost.value = '';
+    setSvcStatus('تمت إضافة السجل', 'ok');
+    renderServiceList();
+    renderStats();
+  }catch(err){
+    setSvcStatus('تعذر الحفظ', 'err');
+  }
+});
+
+function deleteServiceEntry(svcId){
+  const c = getActiveCustomer();
+  if(!c) return;
+  c.services = (c.services || []).filter(s => s.id !== svcId);
+  saveToDisk(customers);
+  renderServiceList();
+  renderStats();
+}
+
+/* ---------- Invoice builder ---------- */
+function renderInvItems(){
+  if(invItems.length === 0){
+    invItemsList.innerHTML = '<div style="padding:10px 0;color:var(--muted);font-size:12.5px;">أضف بنداً للفاتورة أو عرض السعر</div>';
+  }else{
+    invItemsList.innerHTML = invItems.map(it => `
+      <div class="inv-row">
+        <input type="text" value="${escapeHtml(it.desc)}" data-id="${it.id}" data-f="desc">
+        <input type="number" value="${it.qty}" min="0" data-id="${it.id}" data-f="qty">
+        <input type="number" value="${it.price}" min="0" data-id="${it.id}" data-f="price">
+        <button type="button" class="small-btn" data-del-inv="${it.id}">حذف</button>
+      </div>
+    `).join('');
+    invItemsList.querySelectorAll('input[data-f]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const item = invItems.find(x => x.id === inp.dataset.id);
+        if(!item) return;
+        if(inp.dataset.f === 'desc') item.desc = inp.value;
+        else item[inp.dataset.f] = Number(inp.value) || 0;
+        updateInvTotal();
+      });
+    });
+    invItemsList.querySelectorAll('[data-del-inv]').forEach(btn=>{
+      btn.addEventListener('click', () => {
+        invItems = invItems.filter(x => x.id !== btn.dataset.delInv);
+        renderInvItems();
+      });
+    });
+  }
+  updateInvTotal();
+}
+
+function updateInvTotal(){
+  const total = invItems.reduce((sum, it) => sum + (it.qty * it.price), 0);
+  invTotal.textContent = total.toFixed(2) + ' ريال';
+}
+
+invAddRowBtn.addEventListener('click', () => {
+  invItems.push({ id: 'i'+Date.now()+Math.random().toString(36).slice(2,5), desc: '', qty: 1, price: 0 });
+  renderInvItems();
+});
+
+invGenerateBtn.addEventListener('click', () => {
+  const c = getActiveCustomer();
+  if(!c) return;
+  if(invItems.length === 0 || invItems.every(it => !it.desc.trim())){
+    alert('أضف بنداً واحداً على الأقل قبل إنشاء الفاتورة');
+    return;
+  }
+  const docType = document.querySelector('input[name="docType"]:checked').value;
+  const title = docType === 'invoice' ? 'فاتورة' : 'عرض سعر';
+  const total = invItems.reduce((sum, it) => sum + (it.qty * it.price), 0);
+  const today = new Date().toLocaleDateString('ar-SA');
+  const docNumber = Date.now().toString().slice(-8);
+
+  const rowsHtml = invItems.filter(it => it.desc.trim()).map((it, idx) => `
+    <tr>
+      <td style="padding:10px;border:1px solid #ddd;text-align:center;">${idx+1}</td>
+      <td style="padding:10px;border:1px solid #ddd;">${escapeHtml(it.desc)}</td>
+      <td style="padding:10px;border:1px solid #ddd;text-align:center;">${it.qty}</td>
+      <td style="padding:10px;border:1px solid #ddd;text-align:center;">${it.price.toFixed(2)}</td>
+      <td style="padding:10px;border:1px solid #ddd;text-align:center;">${(it.qty*it.price).toFixed(2)}</td>
+    </tr>
+  `).join('');
+
+  const printHtml = `<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${title} - ${escapeHtml(c.name)}</title>
+<style>
+  body{font-family:'Tajawal',Arial,sans-serif;padding:40px;color:#1B1F23;max-width:800px;margin:0 auto;}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #D98E1F;padding-bottom:16px;margin-bottom:24px;}
+  .head h1{margin:0;font-size:22px;}
+  .head p{margin:4px 0 0;color:#666;font-size:13px;}
+  .doc-title{text-align:left;}
+  .doc-title h2{margin:0;font-size:20px;color:#D98E1F;}
+  .doc-title p{margin:2px 0;font-size:12.5px;color:#666;}
+  .info{display:flex;justify-content:space-between;margin-bottom:24px;font-size:13.5px;background:#F7F5F2;padding:14px 18px;border-radius:8px;}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:20px;}
+  th{background:#2E3A46;color:#fff;padding:10px;border:1px solid #2E3A46;}
+  .total-row{text-align:left;font-size:16px;font-weight:700;margin-top:10px;}
+  .total-row span{color:#D98E1F;}
+  .footer-note{margin-top:40px;font-size:12px;color:#888;border-top:1px solid #eee;padding-top:14px;}
+  @media print{ .no-print{display:none;} }
+  .print-btn{margin-top:24px;background:#D98E1F;color:#fff;border:none;padding:10px 24px;border-radius:6px;font-size:14px;cursor:pointer;}
+</style></head>
+<body>
+  <div class="head">
+    <div><h1>شعاع الهندسة</h1><p>للفحص والبرمجة</p></div>
+    <div class="doc-title"><h2>${title}</h2><p>رقم: ${docNumber}</p><p>التاريخ: ${today}</p></div>
+  </div>
+  <div class="info">
+    <div><strong>العميل:</strong> ${escapeHtml(c.name)}</div>
+    <div><strong>الجوال:</strong> ${escapeHtml(c.phone)}</div>
+    <div><strong>السيارة:</strong> ${escapeHtml(c.carType)} ${escapeHtml(c.carModel)}</div>
+  </div>
+  <table>
+    <thead><tr><th>#</th><th>الوصف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+  <div class="total-row">الإجمالي الكلي: <span>${total.toFixed(2)} ريال</span></div>
+  <div class="footer-note">تم إصدار هذا المستند إلكترونياً عبر نظام شعاع الهندسة لإدارة العملاء.</div>
+  <button class="print-btn no-print" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+</body></html>`;
+
+  const win = window.open('', '_blank');
+  if(win){
+    win.document.write(printHtml);
+    win.document.close();
+  }else{
+    alert('يرجى السماح للنوافذ المنبثقة في المتصفح لعرض المستند');
+  }
+});
+
+/* ---------- Stats dashboard ---------- */
+function renderStats(){
+  const total = customers.length;
+  const vip = customers.filter(c => c.category === 'vip').length;
+  const late = customers.filter(c => c.category === 'late').length;
+
+  let allTimeRevenue = 0;
+  let monthRevenue = 0;
+  const now = new Date();
+  const curMonthKey = now.toISOString().slice(0,7);
+  const serviceCounts = {};
+  const monthlyRevenue = {};
+
+  customers.forEach(c => {
+    (c.services || []).forEach(s => {
+      const cost = Number(s.cost) || 0;
+      allTimeRevenue += cost;
+      const monthKey = (s.date || '').slice(0,7);
+      if(monthKey === curMonthKey) monthRevenue += cost;
+      if(monthKey) monthlyRevenue[monthKey] = (monthlyRevenue[monthKey] || 0) + cost;
+      const key = (s.desc || '').trim();
+      if(key) serviceCounts[key] = (serviceCounts[key] || 0) + 1;
+    });
+  });
+
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statVip').textContent = vip;
+  document.getElementById('statLate').textContent = late;
+  document.getElementById('statRevenueAll').textContent = allTimeRevenue.toFixed(0) + ' ر.س';
+  document.getElementById('statRevenueMonth').textContent = monthRevenue.toFixed(0) + ' ر.س';
+
+  const topServices = Object.entries(serviceCounts).sort((a,b) => b[1]-a[1]).slice(0,5);
+  const topServicesEl = document.getElementById('statTopServices');
+  topServicesEl.innerHTML = topServices.length === 0
+    ? '<div style="color:var(--muted);font-size:12.5px;">لا يوجد سجل خدمات بعد</div>'
+    : topServices.map(([name,count]) => `
+        <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line-soft);font-size:13px;">
+          <span>${escapeHtml(name)}</span><span class="mono" style="color:var(--mint);">${count}×</span>
+        </div>`).join('');
+
+  const monthsArr = [];
+  for(let i = 5; i >= 0; i--){
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const key = d.toISOString().slice(0,7);
+    monthsArr.push({ label: d.toLocaleDateString('ar-SA', {month:'short'}), value: monthlyRevenue[key] || 0 });
+  }
+  const maxVal = Math.max(...monthsArr.map(m => m.value), 1);
+  document.getElementById('statChart').innerHTML = monthsArr.map(m => `
+    <div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:6px;">
+      <div style="font-size:9.5px;color:var(--muted);font-family:'JetBrains Mono',monospace;">${m.value.toFixed(0)}</div>
+      <div style="width:100%;background:var(--panel-alt);border-radius:4px 4px 0 0;height:80px;display:flex;align-items:flex-end;overflow:hidden;">
+        <div style="width:100%;background:linear-gradient(180deg,var(--mint),var(--mint-dim));height:${Math.max((m.value/maxVal*80),2)}px;"></div>
+      </div>
+      <div style="font-size:10px;color:var(--muted);">${m.label}</div>
+    </div>
+  `).join('');
+}
+
+/* ---------- Print full customer list ---------- */
+document.getElementById('printListBtn').addEventListener('click', () => {
+  if(customers.length === 0){
+    alert('لا يوجد عملاء لطباعتهم بعد');
+    return;
+  }
+  const catLabel = { vip: 'VIP', late: 'متأخر بالدفع', normal: 'عادي' };
+  const rowsHtml = customers.map((c, idx) => `
+    <tr>
+      <td style="padding:8px;border:1px solid #ddd;text-align:center;">${idx+1}</td>
+      <td style="padding:8px;border:1px solid #ddd;">${escapeHtml(c.name)}</td>
+      <td style="padding:8px;border:1px solid #ddd;direction:ltr;text-align:center;">${escapeHtml(c.phone)}</td>
+      <td style="padding:8px;border:1px solid #ddd;">${escapeHtml(c.carType)} ${escapeHtml(c.carModel)}</td>
+      <td style="padding:8px;border:1px solid #ddd;text-align:center;">${escapeHtml(c.plateNumber || '—')}</td>
+      <td style="padding:8px;border:1px solid #ddd;text-align:center;">${catLabel[c.category || 'normal']}</td>
+    </tr>
+  `).join('');
+
+  const today = new Date().toLocaleDateString('ar-SA');
+  const printHtml = `<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>قائمة العملاء - شعاع الهندسة</title>
+<style>
+  body{font-family:'Tajawal',Arial,sans-serif;padding:30px;color:#1B1F23;}
+  .head{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #D98E1F;padding-bottom:14px;margin-bottom:18px;}
+  .head h1{margin:0;font-size:20px;}
+  .head p{margin:2px 0 0;color:#666;font-size:12px;}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  th{background:#2E3A46;color:#fff;padding:8px;border:1px solid #2E3A46;}
+  .print-btn{margin-top:20px;background:#D98E1F;color:#fff;border:none;padding:10px 24px;border-radius:6px;font-size:14px;cursor:pointer;}
+  @media print{ .no-print{display:none;} }
+</style></head>
+<body>
+  <div class="head">
+    <div><h1>شعاع الهندسة للفحص والبرمجة</h1><p>قائمة العملاء الكاملة</p></div>
+    <div style="text-align:left;font-size:12px;color:#666;"><p>التاريخ: ${today}</p><p>عدد العملاء: ${customers.length}</p></div>
+  </div>
+  <table>
+    <thead><tr><th>#</th><th>الاسم</th><th>الجوال</th><th>السيارة</th><th>اللوحة</th><th>التصنيف</th></tr></thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+  <button class="print-btn no-print" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+</body></html>`;
+
+  const win = window.open('', '_blank');
+  if(win){
+    win.document.write(printHtml);
+    win.document.close();
+  }else{
+    alert('يرجى السماح للنوافذ المنبثقة في المتصفح لعرض المستند');
+  }
+});
+
+/* ---------- Text-based backup fallback (works even when file downloads are blocked) ---------- */
+const textBackupBtn = document.getElementById('textBackupBtn');
+const textBackupModal = document.getElementById('textBackupModal');
+const textBackupCloseBtn = document.getElementById('textBackupCloseBtn');
+const tabExportBtn = document.getElementById('tabExportBtn');
+const tabImportBtn = document.getElementById('tabImportBtn');
+const textExportPane = document.getElementById('textExportPane');
+const textImportPane = document.getElementById('textImportPane');
+const textExportArea = document.getElementById('textExportArea');
+const textImportArea = document.getElementById('textImportArea');
+const textImportConfirmBtn = document.getElementById('textImportConfirmBtn');
+const textImportStatus = document.getElementById('textImportStatus');
+
+textBackupBtn.addEventListener('click', () => {
+  textExportArea.value = JSON.stringify(customers, null, 2);
+  textImportArea.value = '';
+  textImportStatus.textContent = '';
+  showTextTab('export');
+  textBackupModal.style.display = 'flex';
+  setTimeout(() => { textExportArea.focus(); textExportArea.select(); }, 150);
+});
+textBackupCloseBtn.addEventListener('click', () => { textBackupModal.style.display = 'none'; });
+textBackupModal.addEventListener('click', (e) => { if(e.target === textBackupModal) textBackupModal.style.display = 'none'; });
+
+function showTextTab(tab){
+  if(tab === 'export'){
+    textExportPane.style.display = 'block';
+    textImportPane.style.display = 'none';
+    tabExportBtn.style.borderColor = 'var(--mint-dim)'; tabExportBtn.style.color = 'var(--mint)';
+    tabImportBtn.style.borderColor = 'var(--line)'; tabImportBtn.style.color = 'var(--muted)';
+  }else{
+    textExportPane.style.display = 'none';
+    textImportPane.style.display = 'block';
+    tabImportBtn.style.borderColor = 'var(--amber)'; tabImportBtn.style.color = 'var(--amber)';
+    tabExportBtn.style.borderColor = 'var(--line)'; tabExportBtn.style.color = 'var(--muted)';
+  }
+}
+tabExportBtn.addEventListener('click', () => showTextTab('export'));
+tabImportBtn.addEventListener('click', () => showTextTab('import'));
+
+textImportConfirmBtn.addEventListener('click', () => {
+  const raw = textImportArea.value.trim();
+  if(!raw){
+    textImportStatus.textContent = 'الصق النص أولاً';
+    textImportStatus.className = 'status err';
+    return;
+  }
+  try{
+    const incoming = JSON.parse(raw);
+    if(!Array.isArray(incoming)) throw new Error('invalid');
+    const existingIds = new Set(customers.map(c => c.id));
+    const merged = [...customers];
+    let added = 0;
+    incoming.forEach(c => {
+      if(c && c.id && !existingIds.has(c.id)){
+        merged.push(c);
+        added++;
+      }
+    });
+    saveToDisk(merged);
+    loadCustomers();
+    textImportStatus.textContent = `تم استيراد ${added} عميل جديد بنجاح`;
+    textImportStatus.className = 'status ok';
+    textImportArea.value = '';
+  }catch(err){
+    textImportStatus.textContent = 'النص غير صالح — تأكد أنه بدأ بـ [ وينتهي بـ ]';
+    textImportStatus.className = 'status err';
+  }
+});
+</script>
+</body>
+</html>
